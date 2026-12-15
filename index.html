@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <title>RS — Регистрация</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="logo"><span>R</span><b>S</b></div>
+      <div><strong>RS</strong><small>OFFICIAL ECOSYSTEM</small></div>
+    </header>
+    <section id="welcome" class="panel">
+      <div class="avatar-wrap"><img id="avatar" alt="Аватар Telegram" src="avatar.svg"></div>
+      <h1 id="greeting">Добро пожаловать!</h1>
+      <p class="muted" id="username">@username</p>
+      <p class="question">Вы участник команды <b><i>R</i>S</b>?</p>
+      <div class="actions">
+        <button id="yes" class="primary">Да</button>
+        <button id="no" class="secondary">Нет</button>
+      </div>
+    </section>
+    <section id="formPanel" class="panel hidden">
+      <h2 id="formTitle">Анкета участника</h2>
+      <p class="muted">Заполните данные. Они будут доступны только уполномоченной администрации RS.</p>
+      <form id="regForm">
+        <label>Ваш ник в Minecraft<input name="minecraft_nick" maxlength="32" required placeholder="MinecraftNick"></label>
+        <label id="emailLabel">Ваша почта<input name="email" type="email" required placeholder="name@gmail.com"></label>
+        <div id="applicantFields" class="hidden">
+          <label>Ваше имя<input name="real_name" maxlength="80" placeholder="Имя"></label>
+          <label>Сколько вам лет?<input name="age" type="number" min="1" max="120" placeholder="Возраст"></label>
+          <label>Кто вас пригласил? (имя или @username)<input name="inviter" maxlength="80" placeholder="@username"></label>
+          <label>Почему вы хотите вступить?<textarea name="reason" maxlength="1000" rows="3" placeholder="Ваш ответ"></textarea></label>
+        </div>
+        <div class="captcha">
+          <div class="captcha-top"><span>Проверка</span><button type="button" id="refreshCaptcha" class="link">Обновить</button></div>
+          <strong id="captchaQuestion">Загрузка...</strong>
+          <input id="captchaAnswer" inputmode="numeric" placeholder="Ответ" required>
+        </div>
+        <label class="consent"><input type="checkbox" id="consent" required> Я согласен(на) с обработкой данных для рассмотрения заявки и ознакомился(ась) с уведомлением о конфиденциальности.</label>
+        <button class="primary full" type="submit">Далее</button>
+      </form>
+    </section>
+    <section id="codePanel" class="panel hidden">
+      <h2>Подтверждение почты</h2>
+      <p class="muted">Введите шестизначный код, отправленный на <b id="maskedEmail"></b>.</p>
+      <input id="emailCode" inputmode="numeric" maxlength="6" placeholder="000000">
+      <button id="verifyBtn" class="primary full">Продолжить</button>
+    </section>
+    <section id="donePanel" class="panel hidden">
+      <div class="success">✓</div>
+      <h2>Успешно!</h2>
+      <p class="muted">Ваша заявка отправлена на модерацию. Как только администрация RS проверит её, бот сообщит вам о результате.</p>
+      <p class="gold">Можете закрыть приложение.</p>
+    </section>
+    <p id="error" class="error hidden"></p>
+    <footer>RS TEAM · SECURE REGISTRATION</footer>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
