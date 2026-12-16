@@ -30,11 +30,29 @@ function greeting() {
   const h = new Date().getHours();
   return h < 5 ? "Доброй ночи" : h < 12 ? "Доброго утра" : h < 18 ? "Доброго дня" : h < 23 ? "Доброго вечера" : "Доброй ночи";
 }
-const user = tg?.initDataUnsafe?.user;
+function getTelegramUser() {
+  const unsafeUser = tg?.initDataUnsafe?.user;
+  if (unsafeUser) return unsafeUser;
+  try {
+    const raw = tg?.initData || "";
+    const encoded = new URLSearchParams(raw).get("user");
+    return encoded ? JSON.parse(encoded) : null;
+  } catch (e) {
+    console.error("RS profile read error:", e);
+    return null;
+  }
+}
+const user = getTelegramUser();
 if (user) {
-  $("username").textContent = user.username ? "@"+user.username : (user.first_name || "Пользователь");
-  $("greeting").textContent = `${greeting()}, ${user.username ? "@"+user.username : user.first_name || ""}!`;
+  const displayName = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Пользователь";
+  const handle = user.username ? "@"+user.username : displayName;
+  $("username").textContent = handle;
+  $("greeting").textContent = `${greeting()}, ${handle}!`;
   if (user.photo_url) $("avatar").src = user.photo_url;
+} else {
+  $("username").textContent = "Профиль Telegram не получен";
+  $("greeting").textContent = "Добро пожаловать!";
+  console.warn("RS: Telegram WebApp user is missing", tg?.initData);
 }
 function loadCaptcha() {
   captchaImage = CAPTCHA_IMAGES[Math.floor(Math.random() * CAPTCHA_IMAGES.length)];
