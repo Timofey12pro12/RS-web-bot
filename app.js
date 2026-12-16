@@ -75,6 +75,23 @@ if (user) {
   $("username").textContent = handle;
   $("greeting").textContent = `${greeting()}, ${handle}!`;
   if (user.photo_url) $("avatar").src = user.photo_url;
+
+  // If the local RS API is configured, request the largest available
+  // Telegram profile photo through the private bot-token-backed proxy.
+  const apiBase = String(window.RS_API_BASE_URL || "").replace(/\\/$/, "");
+  if (apiBase && tg?.initData) {
+    fetch(apiBase + "/api/avatar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData })
+    })
+      .then(async response => {
+        if (!response.ok) throw new Error("Avatar API: " + response.status);
+        return URL.createObjectURL(await response.blob());
+      })
+      .then(url => { $("avatar").src = url; })
+      .catch(error => console.warn("RS avatar proxy unavailable; using Telegram photo_url:", error));
+  }
 } else {
   $("username").textContent = "Профиль Telegram не получен";
   $("greeting").textContent = "Добро пожаловать!";
