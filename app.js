@@ -70,7 +70,7 @@ if (user) {
   // Reply Keyboard Mini Apps do not receive initData. The bot supplies a
   // short-lived HMAC-signed avatar URL in the launch query parameters.
   const params = new URLSearchParams(window.location.search);
-  const apiBase = (params.get("rs_avatar_api") || window.RS_API_BASE_URL || "").replace(/\\/$/, "");
+  const apiBase = (params.get("rs_avatar_api") || window.RS_API_BASE_URL || "").replace(/\/$/, "");
   const avatarUser = params.get("rs_avatar_user");
   const avatarExp = params.get("rs_avatar_exp");
   const avatarSig = params.get("rs_avatar_sig");
