@@ -2,16 +2,25 @@ const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 
-// GitHub Pages is static hosting. Configure config.js with the backend HTTPS origin.
-const API = (window.RS_API_BASE_URL || "").replace(/\/$/, "");
 const $ = (id) => document.getElementById(id);
-let initData = tg?.initData || "";
 let path = "";
-let captchaToken = "";
+let captchaImage = "";
+const CAPTCHA_IMAGES = [
+  "1a64e3604324306f2f38635e.svg",
+  "267a453c48a1a634ad9e2b50.svg",
+  "460637a908e51170abf9cb8b.svg",
+  "5749d7e3da05ac2588d4de88.svg",
+  "5e47357f91e9dee23d8efb31.svg",
+  "9d8eeecb19ef04380d2047dc.svg",
+  "a3b7b4dd9736bc912b7cd24f.svg",
+  "ab45f6f12a90274ba98af5bc.svg",
+  "ca7ee0023efd75f7e234aa36.svg",
+  "d1c050c1f7b514887e42775d.svg"
+];
 
 function show(id) {
-  ["welcome","formPanel","codePanel","donePanel"].forEach(x => $(x).classList.toggle("hidden", x !== id));
-  $("error").classList.add("hidden");
+  ["welcome","formPanel","codePanel","donePanel"].forEach(x => $(x)?.classList.toggle("hidden", x !== id));
+  $("error")?.classList.add("hidden");
 }
 function showError(message) {
   $("error").textContent = message;
@@ -27,17 +36,11 @@ if (user) {
   $("greeting").textContent = `${greeting()}, ${user.username ? "@"+user.username : user.first_name || ""}!`;
   if (user.photo_url) $("avatar").src = user.photo_url;
 }
-async function loadCaptcha() {
-  if (!API) {
-    $("captchaQuestion").textContent = "Сервер регистрации ещё не подключён";
-    return;
-  }
-  try {
-    const r = await fetch(`${API}/api/captcha`);
-    const d = await r.json();
-    captchaToken = d.token;
-    $("captchaQuestion").textContent = d.question;
-  } catch { $("captchaQuestion").textContent = "Не удалось загрузить проверку"; }
+function loadCaptcha() {
+  captchaImage = CAPTCHA_IMAGES[Math.floor(Math.random() * CAPTCHA_IMAGES.length)];
+  $("captchaImage").src = `captcha/${captchaImage}`;
+  $("captchaQuestion").textContent = "Введите 6 цифр с изображения";
+  $("captchaAnswer").value = "";
 }
 $("yes").onclick = () => {
   path = "member";
@@ -54,36 +57,15 @@ $("no").onclick = () => {
   show("formPanel"); loadCaptcha();
 };
 $("refreshCaptcha").onclick = loadCaptcha;
-$("regForm").onsubmit = async (e) => {
+$("regForm").onsubmit = (e) => {
   e.preventDefault();
-  if (!initData) return showError("Откройте Mini App через кнопку в Telegram.");
-  if (!API) return showError("Регистрация пока не подключена: ожидается запуск защищённого сервера RS.");
-  const f = new FormData(e.target);
-  const payload = Object.fromEntries(f.entries());
+  if (!tg || typeof tg.sendData !== "function") return showError("Откройте приложение через кнопку регистрации в чате с ботом.");
+  if (!$("consent").checked) return showError("Необходимо подтвердить согласие.");
+  const payload = Object.fromEntries(new FormData(e.target).entries());
   payload.path = path;
-  payload.captcha_token = captchaToken;
+  payload.captcha_image = captchaImage;
   payload.captcha_answer = $("captchaAnswer").value.trim();
-  try {
-    const r = await fetch(`${API}/api/send-code`, {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({initData,payload})
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || "Ошибка отправки кода");
-    window.registrationEmail = payload.email;
-    $("maskedEmail").textContent = d.masked_email;
-    show("codePanel");
-  } catch(err) { showError(err.message); loadCaptcha(); }
-};
-$("verifyBtn").onclick = async () => {
-  if (!API) return showError("Сервер регистрации ещё не подключён.");
-  try {
-    const r = await fetch(`${API}/api/verify`, {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({initData,code:$("emailCode").value.trim()})
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || "Ошибка подтверждения");
-    show("donePanel");
-  } catch(err) { showError(err.message); }
+  if (!/^\d{6}$/.test(payload.captcha_answer)) return showError("Введите все 6 цифр с изображения.");
+  tg.sendData(JSON.stringify({type:"rs_registration", payload}));
+  $("captchaQuestion").textContent = "Анкета отправлена боту. Вернитесь в чат для продолжения.";
 };
