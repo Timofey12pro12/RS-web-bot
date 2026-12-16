@@ -35,12 +35,34 @@ function greeting() {
   return "Доброй ночи";
 }
 function getTelegramUser() {
+  // Inline/menu Mini Apps may receive Telegram initData directly.
   const unsafeUser = tg?.initDataUnsafe?.user;
   if (unsafeUser) return unsafeUser;
+
   try {
     const raw = tg?.initData || "";
     const encoded = new URLSearchParams(raw).get("user");
-    return encoded ? JSON.parse(encoded) : null;
+    if (encoded) return JSON.parse(encoded);
+
+    // Keyboard-button Mini Apps do not receive initData. The bot supplies
+    // display-only profile fields in the per-user WebApp URL instead.
+    const params = new URLSearchParams(window.location.search);
+    const first_name = params.get("rs_first_name") || "";
+    const last_name = params.get("rs_last_name") || "";
+    const username = params.get("rs_username") || "";
+    const encodedAvatar = params.get("rs_avatar") || "";
+    let photo_url = null;
+
+    if (encodedAvatar) {
+      let normalized = encodedAvatar.replace(/-/g, "+").replace(/_/g, "/");
+      normalized += "=".repeat((4 - normalized.length % 4) % 4);
+      photo_url = "data:image/jpeg;base64," + normalized;
+    }
+
+    if (first_name || last_name || username || photo_url) {
+      return { first_name, last_name, username, photo_url };
+    }
+    return null;
   } catch (e) {
     console.error("RS profile read error:", e);
     return null;
