@@ -50,17 +50,8 @@ function getTelegramUser() {
     const first_name = params.get("rs_first_name") || "";
     const last_name = params.get("rs_last_name") || "";
     const username = params.get("rs_username") || "";
-    const encodedAvatar = params.get("rs_avatar") || "";
-    let photo_url = null;
-
-    if (encodedAvatar) {
-      let normalized = encodedAvatar.replace(/-/g, "+").replace(/_/g, "/");
-      normalized += "=".repeat((4 - normalized.length % 4) % 4);
-      photo_url = "data:image/jpeg;base64," + normalized;
-    }
-
-    if (first_name || last_name || username || photo_url) {
-      return { first_name, last_name, username, photo_url };
+    if (first_name || last_name || username) {
+      return { first_name, last_name, username };
     }
     return null;
   } catch (e) {
@@ -76,21 +67,19 @@ if (user) {
   $("greeting").textContent = `${greeting()}, ${handle}!`;
   if (user.photo_url) $("avatar").src = user.photo_url;
 
-  // If the local RS API is configured, request the largest available
-  // Telegram profile photo through the private bot-token-backed proxy.
-  const apiBase = String(window.RS_API_BASE_URL || "").replace(/\\/$/, "");
-  if (apiBase && tg?.initData) {
-    fetch(apiBase + "/api/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initData: tg.initData })
-    })
-      .then(async response => {
-        if (!response.ok) throw new Error("Avatar API: " + response.status);
-        return URL.createObjectURL(await response.blob());
-      })
-      .then(url => { $("avatar").src = url; })
-      .catch(error => console.warn("RS avatar proxy unavailable; using Telegram photo_url:", error));
+  // Reply Keyboard Mini Apps do not receive initData. The bot supplies a
+  // short-lived HMAC-signed avatar URL in the launch query parameters.
+  const params = new URLSearchParams(window.location.search);
+  const apiBase = (params.get("rs_avatar_api") || window.RS_API_BASE_URL || "").replace(/\\/$/, "");
+  const avatarUser = params.get("rs_avatar_user");
+  const avatarExp = params.get("rs_avatar_exp");
+  const avatarSig = params.get("rs_avatar_sig");
+  if (apiBase && avatarUser && avatarExp && avatarSig) {
+    const avatarUrl = apiBase + "/api/avatar?user_id=" + encodeURIComponent(avatarUser)
+      + "&expires=" + encodeURIComponent(avatarExp)
+      + "&sig=" + encodeURIComponent(avatarSig);
+    $("avatar").src = avatarUrl;
+    $("avatar").onerror = () => console.warn("RS avatar API failed; showing placeholder.");
   }
 } else {
   $("username").textContent = "Профиль Telegram не получен";
