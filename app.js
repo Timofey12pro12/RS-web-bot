@@ -67,19 +67,14 @@ if (user) {
   $("greeting").textContent = `${greeting()}, ${handle}!`;
   if (user.photo_url) $("avatar").src = user.photo_url;
 
-  // Reply Keyboard Mini Apps do not receive initData. The bot supplies a
-  // short-lived HMAC-signed avatar URL in the launch query parameters.
+  // Reply Keyboard Mini Apps receive display-only profile fields from the bot URL.
+  // The avatar is passed as compact Base64URL data to avoid requiring an API tunnel.
   const params = new URLSearchParams(window.location.search);
-  const apiBase = (params.get("rs_avatar_api") || window.RS_API_BASE_URL || "").replace(/\/$/, "");
-  const avatarUser = params.get("rs_avatar_user");
-  const avatarExp = params.get("rs_avatar_exp");
-  const avatarSig = params.get("rs_avatar_sig");
-  if (apiBase && avatarUser && avatarExp && avatarSig) {
-    const avatarUrl = apiBase + "/api/avatar?user_id=" + encodeURIComponent(avatarUser)
-      + "&expires=" + encodeURIComponent(avatarExp)
-      + "&sig=" + encodeURIComponent(avatarSig);
-    $("avatar").src = avatarUrl;
-    $("avatar").onerror = () => console.warn("RS avatar API failed; showing placeholder.");
+  const encodedAvatar = params.get("rs_avatar") || "";
+  if (encodedAvatar) {
+    let normalized = encodedAvatar.replace(/-/g, "+").replace(/_/g, "/");
+    normalized += "=".repeat((4 - normalized.length % 4) % 4);
+    $("avatar").src = "data:image/jpeg;base64," + normalized;
   }
 } else {
   $("username").textContent = "Профиль Telegram не получен";
