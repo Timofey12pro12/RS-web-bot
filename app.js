@@ -27,8 +27,12 @@ function showError(message) {
   $("error").classList.remove("hidden");
 }
 function greeting() {
-  const h = new Date().getHours();
-  return h < 5 ? "Доброй ночи" : h < 12 ? "Доброго утра" : h < 18 ? "Доброго дня" : h < 23 ? "Доброго вечера" : "Доброй ночи";
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 11) return "Доброе утро";
+  if (hour >= 11 && hour < 16) return "Добрый день";
+  if (hour >= 16 && hour < 22) return "Добрый вечер";
+  return "Доброй ночи";
 }
 function getTelegramUser() {
   const unsafeUser = tg?.initDataUnsafe?.user;
