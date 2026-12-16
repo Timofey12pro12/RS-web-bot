@@ -1,3 +1,3 @@
-// Set the backend HTTPS origin here after the Python API is deployed.
-// Example: window.RS_API_BASE_URL = "https://api.example.com";
+// RS Mini App uses the Telegram profile data supplied by the bot URL.
+// No HTTPS avatar API or external backend is required.
 window.RS_API_BASE_URL = "";
