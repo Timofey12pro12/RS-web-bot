@@ -65,17 +65,8 @@ if (user) {
   const handle = user.username ? "@"+user.username : displayName;
   $("username").textContent = handle;
   $("greeting").textContent = `${greeting()}, ${handle}!`;
-  if (user.photo_url) $("avatar").src = user.photo_url;
-
-  // Reply Keyboard Mini Apps receive display-only profile fields from the bot URL.
-  // The avatar is passed as compact Base64URL data to avoid requiring an API tunnel.
-  const params = new URLSearchParams(window.location.search);
-  const encodedAvatar = params.get("rs_avatar") || "";
-  if (encodedAvatar) {
-    let normalized = encodedAvatar.replace(/-/g, "+").replace(/_/g, "/");
-    normalized += "=".repeat((4 - normalized.length % 4) % 4);
-    $("avatar").src = "data:image/jpeg;base64," + normalized;
-  }
+  // Temporary festive placeholder: no Telegram photo fetch, Base64, or remote avatar request.
+  $("avatar").src = "avatar.svg?v=20261217-xmas";
 } else {
   $("username").textContent = "Профиль Telegram не получен";
   $("greeting").textContent = "Добро пожаловать!";
