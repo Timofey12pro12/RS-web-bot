@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="80" fill="#252525"/><circle cx="80" cy="61" r="29" fill="#777"/><path d="M25 151c5-34 25-51 55-51s50 17 55 51" fill="#777"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173d32"/><stop offset="1" stop-color="#071713"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe8a3"/><stop offset="1" stop-color="#b98736"/></linearGradient>
+ <clipPath id="clip"><circle cx="256" cy="256" r="238"/></clipPath>
+</defs>
+<circle cx="256" cy="256" r="250" fill="#d6b66e"/>
+<circle cx="256" cy="256" r="238" fill="url(#bg)"/>
+<g clip-path="url(#clip)">
+ <g fill="#fff" opacity=".92">
+  <circle cx="80" cy="95" r="6"/><circle cx="410" cy="110" r="7"/><circle cx="355" cy="205" r="4"/>
+  <circle cx="135" cy="245" r="5"/><circle cx="455" cy="300" r="4"/><circle cx="65" cy="330" r="3"/>
+  <path d="M256 42v28m-14-14h28M95 185v20m-10-10h20M410 380v20m-10-10h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <path d="M256 104 172 245h168Z" fill="#0b3329" stroke="#d7b76c" stroke-width="8"/>
+ <path d="M256 166 145 333h222Z" fill="#104536" stroke="#d7b76c" stroke-width="8"/>
+ <path d="M256 245 112 432h288Z" fill="#155440" stroke="#d7b76c" stroke-width="8"/>
+ <path d="m256 73-15 26 15 26 15-26Z" fill="#ffe18b"/>
+ <g fill="#f3d17b"><circle cx="220" cy="235" r="11"/><circle cx="292" cy="278" r="11"/><circle cx="236" cy="335" r="12"/><circle cx="324" cy="365" r="10"/><circle cx="185" cy="365" r="10"/></g>
+ <path d="M236 430h40v52h-40z" fill="#79502d"/>
+ <path d="M111 83Q148 25 225 48q48 15 48 62l-22 40q-63-22-101 3-44-21-39-70Z" fill="#bd2735" stroke="#f4d8a0" stroke-width="8"/>
+ <path d="M111 140q69-29 142 2 22 10 11 30-81-25-143 4-23-12-10-36Z" fill="#fff4dc"/>
+ <circle cx="120" cy="178" r="19" fill="#fff4dc"/>
+ <path d="M0 463q105-36 205-8t307-7v64H0Z" fill="#f5f4ed"/>
+ <path d="M25 450q125-30 205 4t282-8" fill="none" stroke="#fff" stroke-width="9" opacity=".8"/>
+</g>
+<circle cx="256" cy="256" r="238" fill="none" stroke="url(#gold)" stroke-width="12"/>
+</svg>
